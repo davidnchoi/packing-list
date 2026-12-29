@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Packing list</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Packing list">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161616">
+<style>
+/* The page around the parts, and the shared style values. Colors and sizes are the drawing's (drawings/page.html).
+   --px is one drawn point at the normal text size, and grows with the reader's own text size setting. Letters, and what
+   must grow with them, are a number of --px. */
+:root {
+  --px: .0625rem;
+  color-scheme: light dark;
+  --page: #f5f5f5;
+  --card: #fff;
+  --ink: #171717;
+  --on-ink: #fff;
+  --muted: #666;
+  --line: #e2e2e2;
+  --edge: #8a8a8a;
+  --accent: #0f7a55;
+  --on-accent: #fff;
+  --warn: #fff4d6;
+  --warn-ink: #5c4300;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-small: calc(14 * var(--px));
+  --text: calc(17 * var(--px));
+  --text-large: calc(22 * var(--px));
+  --text-title: calc(24 * var(--px));
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius: 8px;
+  --radius-box: 10px;
+  --target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #161616;
+    --card: #212121;
+    --ink: #f2f2f2;
+    --on-ink: #171717;
+    --muted: #a3a3a3;
+    --line: #383838;
+    --edge: #7d7d7d;
+    --accent: #4cc38a;
+    --on-accent: #10241b;
+    --warn: #3a2f12;
+    --warn-ink: #f5dc9a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* An iPhone hands a page its own text size setting only through this font, 17px at the normal setting.
+   Only iPhones and iPads know -webkit-touch-callout: Mac Safari would make this font 13px. */
+@supports (-webkit-touch-callout: none) {
+  html { font: -apple-system-body; }
+  :root { --px: calc(1rem / 17); }
+}
+
+html {
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: var(--text)/1.3 var(--font);
+}
+
+/* Never under the phone's clock, camera or rounded corners. */
+.page-screen {
+  max-width: calc(1040 * var(--px));
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) calc(var(--space-4) + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(var(--space-4) + env(safe-area-inset-left));
+}
+
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  margin-bottom: 14px;
+}
+
+.page-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.page-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* So that its button is as high as Print. */
+#page-new-trip { display: flex; }
+
+.page-print {
+  min-width: var(--target);
+  min-height: var(--target);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font: 500 calc(15 * var(--px))/1.3 var(--font);
+}
+
+.page-print:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 900 points at the normal text size. With larger text the page keeps one column for longer. */
+@media (min-width: 56.25em) {
+  .page-screen { padding-top: calc(28px + env(safe-area-inset-top)); }
+  .page-columns { display: grid; grid-template-columns: calc(340 * var(--px)) 1fr; gap: 40px; align-items: start; }
+  #page-choices { position: sticky; top: 28px; }
+}
+
+/* On paper there is only the sheet. */
+@media print {
+  .page-screen { display: none; }
+  html, body { margin: 0; padding: 0; background: none; }
+}
+
+/* The choices form, the New trip button and its question. Sizes are the drawing's (drawings/page.html). */
+
+.form-root,
+.form-new-trip,
+.form-question {
+  color: var(--ink, #171717);
+  font-family: var(--font, system-ui, sans-serif);
+  line-height: 1.3;
+}
+
+.form-set {
+  min-width: 0;
+  margin: 0 0 var(--space-3, 12px);
+  padding: 0;
+  border: 0;
+}
+
+.form-legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted, #666);
+  font-size: var(--text-small, .875rem);
+  font-weight: 600;
+}
+
+/* Rain and the activities: separate buttons that wrap onto new lines. */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+}
+
+.form-option {
+  position: relative;
+  display: flex;
+  min-width: var(--target, 44px);
+}
+
+.form-option-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target, 44px);
+  padding: 0 13px;
+  border: 1px solid var(--edge, #8a8a8a);
+  border-radius: var(--radius, 8px);
+  background: var(--card, #fff);
+  font-size: calc(16 * var(--px, .0625rem));
+  font-weight: 500;
+  text-align: center;
+}
+
+/* The real input: unseen, but as big as its label, so presses, focus and screen readers find it. */
+.form-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.form-input:checked + .form-option-text {
+  border-color: var(--ink, #171717);
+  background: var(--ink, #171717);
+  color: var(--on-ink, #fff);
+  forced-color-adjust: none; /* or a picked choice looks like the others in Windows' high-contrast mode */
+}
+
+/* Nights and weather: one box, divided. It never gets narrower than its words. */
+.form-segments {
+  display: flex;
+  flex: 1 0 auto;
+  border: 1px solid var(--edge, #8a8a8a);
+  border-radius: var(--radius, 8px);
+  background: var(--card, #fff);
+}
+
+.form-segments .form-option {
+  flex: 1;
+  min-width: min-content; /* on a phone zoomed to 200%, four in a row are narrower than --target */
+}
+
+.form-segments .form-option-text {
+  padding: 0 var(--space-1, 4px);
+  border-width: 0 0 0 1px;
+  border-color: var(--line, #e2e2e2);
+  border-radius: 0;
+  background: none;
+}
+
+.form-segments .form-input:checked + .form-option-text {
+  border-color: var(--ink, #171717);
+  background: var(--ink, #171717);
+}
+
+.form-segments .form-option:first-child .form-option-text {
+  border-left-width: 0;
+  border-radius: 7px 0 0 7px;
+}
+
+.form-segments .form-option:last-child .form-option-text {
+  border-radius: 0 7px 7px 0;
+}
+
+.form-new-trip,
+.form-button {
+  min-width: var(--target, 44px);
+  min-height: var(--target, 44px);
+  margin: 0;
+  padding: 0 var(--space-3, 12px);
+  border: 1px solid var(--edge, #8a8a8a);
+  border-radius: var(--radius, 8px);
+  background: var(--card, #fff);
+  color: var(--ink, #171717);
+  font-family: var(--font, system-ui, sans-serif);
+  font-size: calc(15 * var(--px, .0625rem));
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.form-button-dark {
+  border-color: var(--ink, #171717);
+  background: var(--ink, #171717);
+  color: var(--on-ink, #fff);
+}
+
+.form-question:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: var(--space-1, 4px) 0 14px;
+  padding: var(--space-3, 12px) 14px;
+  border: 1px solid var(--edge, #8a8a8a);
+  border-radius: var(--radius, 8px);
+  background: var(--card, #fff);
+  font-size: calc(15 * var(--px, .0625rem));
+}
+
+.form-question-text {
+  margin: 0;
+  font-size: calc(16 * var(--px, .0625rem));
+  font-weight: 700;
+}
+
+/* Side by side, or under each other where there is no room for that. */
+.form-question-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px, .0625rem))), 1fr));
+  gap: var(--space-2, 8px);
+}
+
+/* Keyboard focus. The focused one comes to the front, so its neighbor can't cover the ring. */
+.form-option:focus-within {
+  z-index: 1;
+}
+
+.form-input:focus-visible + .form-option-text,
+.form-new-trip:focus-visible,
+.form-button:focus-visible {
+  outline: 3px solid var(--accent, #0f7a55);
+  outline-offset: 2px;
+}
+
+/* The checklist and the message about saving. Sizes are from drawings/page.html: 15px and 18px are shares of the
+   17px text, so they grow with it. */
+.check-root, .check-message { color: var(--ink, #171717); font-family: var(--font, system-ui, sans-serif); font-size: var(--text, 1.0625rem); line-height: 1.3; }
+
+/* The number left and the bar stay at the top while the list scrolls. */
+.check-left { position: sticky; top: 0; z-index: 1; padding: 10px 0; background: var(--page, #f5f5f5); }
+.check-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px) var(--space-3, 12px); margin: 0 0 7px; }
+.check-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; margin: 0; }
+/* The message about saving in few words. It keeps its place while the message itself is in view, so nothing moves. */
+.check-warning { margin-left: auto; padding: 2px var(--space-2, 8px); border-radius: var(--radius, 8px); background: var(--warn, #fff4d6); color: var(--warn-ink, #5c4300); font-size: var(--text-small, .875rem); font-weight: 600; }
+.check-unseen { visibility: hidden; }
+.check-number { font-size: var(--text-large, 1.375rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.check-words { color: var(--muted, #666); font-size: calc(var(--text, 1.0625rem) * 15 / 17); }
+.check-bar { height: 5px; border-radius: 3px; background: var(--line, #e2e2e2); overflow: hidden; forced-color-adjust: none; }
+.check-bar-done { height: 100%; background: var(--accent, #0f7a55); }
+
+.check-group { break-inside: avoid; }
+.check-group-name { margin: 14px 0 6px; color: var(--muted, #666); font-size: var(--text-small, .875rem); font-weight: 600; }
+.check-items { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line, #e2e2e2); border-radius: var(--radius-box, 10px); background: var(--card, #fff); }
+
+/* The whole row is the label, so all of it can be pressed. */
+.check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3, 12px); box-sizing: border-box; min-height: var(--target, 44px); padding: var(--space-2, 8px) 14px; border-top: 1px solid var(--line, #e2e2e2); cursor: pointer; touch-action: manipulation; }
+.check-item:first-child .check-row { border-top: 0; }
+/* With very big text, an amount that has no room beside the longest word goes under it, so no word is split. */
+.check-name { flex: 1; overflow-wrap: break-word; }
+.check-amount { flex: none; margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The real checkbox, drawn as a box. */
+.check-input { flex: none; appearance: none; -webkit-appearance: none; box-sizing: border-box; width: min(calc(24 * var(--px, .0625rem)), 36px); height: min(calc(24 * var(--px, .0625rem)), 36px); margin: 0; border: 1.5px solid var(--edge, #8a8a8a); border-radius: 6px; background: none; cursor: pointer; }
+/* The scroll margin keeps the box clear of the number left and of the line at the foot when moving with the keyboard.
+   Only then: with a finger or a mouse the list would slide under it at the first press near an edge. */
+.check-input:focus-visible { outline: 3px solid var(--ink, #171717); outline-offset: 2px; scroll-margin: calc(110 * var(--px, .0625rem)) 0 calc(90 * var(--px, .0625rem)); }
+.check-input:checked { border-color: var(--accent, #0f7a55); background: var(--accent, #0f7a55); forced-color-adjust: none; }
+/* The tick, two thirds of the box, is moved back over the middle of the box before it: past the gap and five sixths of the box. */
+.check-tick { flex: none; width: min(calc(16 * var(--px, .0625rem)), 24px); height: min(calc(16 * var(--px, .0625rem)), 24px); margin: 0 min(calc(4 * var(--px, .0625rem)), 6px) 0 calc(-12px - min(calc(20 * var(--px, .0625rem)), 30px)); color: var(--on-accent, #fff); visibility: hidden; }
+.check-input:checked + .check-tick { visibility: visible; }
+.check-input:checked ~ .check-name, .check-input:checked ~ .check-amount { color: var(--muted, #666); }
+
+.check-empty { margin-top: 18px; padding: 36px 20px; border: 1px dashed var(--edge, #8a8a8a); border-radius: var(--radius-box, 10px); color: var(--muted, #666); text-align: center; }
+.check-empty-title { margin: 0 0 4px; color: var(--ink, #171717); font-size: calc(var(--text, 1.0625rem) * 18 / 17); font-weight: 700; }
+.check-empty-text { margin: 0; }
+
+.check-note { display: flex; gap: 10px; margin: 4px 0 14px; padding: 12px 14px; border-radius: var(--radius, 8px); background: var(--warn, #fff4d6); color: var(--warn-ink, #5c4300); font-size: calc(var(--text, 1.0625rem) * 15 / 17); }
+.check-icon { flex: none; width: calc(18 * var(--px, .0625rem)); height: calc(18 * var(--px, .0625rem)); margin-top: 1px; }
+.check-sentence { min-width: 0; margin: 0; }
+
+/* What the last press cleared, and Undo. It lies over the foot of the screen, so the list doesn't move under a finger. */
+.check-notice { position: fixed; z-index: 2; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(16px + env(safe-area-inset-left)); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3, 12px); max-width: calc(480 * var(--px, .0625rem)); margin: 0 auto; border-radius: var(--radius, 8px); color: var(--on-ink, #fff); font-size: calc(15 * var(--px, .0625rem)); }
+.check-noticed { padding: 6px 6px 6px 14px; background: var(--ink, #171717); }
+.check-notice-words { flex: 1 1 calc(130 * var(--px, .0625rem)); min-width: min-content; margin: 0; }
+.check-noticed .check-notice-words { padding: 6px 0; }
+.check-undo { min-width: var(--target, 44px); min-height: var(--target, 44px); margin: 0 0 0 auto; padding: 0 14px; border: 1px solid var(--on-ink, #fff); border-radius: var(--radius, 8px); background: none; color: var(--on-ink, #fff); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.check-undo:focus-visible { outline: 3px solid var(--on-ink, #fff); outline-offset: 2px; }
+/* Room for it under the last row. Always there, because the first tick takes the line away, and rows that dropped then
+   would be somewhere else at the next quick press. */
+.check-groups { padding-bottom: calc(90 * var(--px, .0625rem)); }
+
+/* 900 points at the normal text size. */
+@media (min-width: 56.25em) {
+  .check-left { padding-top: 0; }
+  .check-groups { columns: 2; column-gap: 24px; }
+  .check-group { padding-bottom: 10px; }
+  .check-group-name { margin-top: 0; padding-top: 6px; }
+}
+
+/* With nothing to say, the number left and the message stay on the page for screen readers but take up no room. */
+.check-quiet, .check-quiet .check-strip { margin: 0; padding: 0; }
+
+/* The printed sheet: one Letter page, black on white. Sizes are from drawings/sheet.html.
+   Phones and computers print the same page at different scales. An iPhone's letters come out about a fifth larger,
+   which would push a long list onto a second sheet. So every size is a share of the paper's width: --pt is one point
+   on a sheet 7.3 inches (525.6 points) wide, whatever the scale. */
+@page { size: letter; margin: .6in; }
+@media screen { .sheet-root { display: none; } }
+
+.sheet-root { container-type: inline-size; color: #000; background: #fff; --pt: 1pt; }
+.sheet-page { font: calc(13 * var(--pt))/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+@supports (width: 1cqw) { .sheet-page { --pt: calc(100cqw / 525.6); } }
+.sheet-header { border-bottom: calc(1.5 * var(--pt)) solid #000; padding-bottom: calc(8 * var(--pt)); margin-bottom: calc(10 * var(--pt)); }
+.sheet-title { font-size: calc(22 * var(--pt)); font-weight: 700; line-height: 1.1; margin: 0; }
+.sheet-choices { margin: calc(4 * var(--pt)) 0 0; }
+.sheet-empty { margin: 0; }
+
+/* Two real columns, filled by printed-sheet.js. An iPhone ignores "columns" when it prints. */
+.sheet-columns { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(32.4 * var(--pt)); align-items: start; }
+.sheet-group { padding-bottom: calc(9 * var(--pt)); break-inside: avoid; }
+.sheet-group-name { font-size: calc(13 * var(--pt)); font-weight: 700; margin: 0 0 calc(3 * var(--pt)); break-after: avoid; }
+.sheet-items { list-style: none; margin: 0; padding: 0; }
+.sheet-item { display: flex; align-items: center; gap: calc(8 * var(--pt)); box-sizing: border-box; height: calc(20 * var(--pt)); border-bottom: .5pt solid #bbb; break-inside: avoid; }
+.sheet-amount { margin-left: auto; font-weight: 600; }
+
+/* The box and its tick are borders, because browsers leave background colors out when printing. */
+.sheet-box { flex: none; display: grid; place-items: center; box-sizing: border-box; width: calc(12 * var(--pt)); height: calc(12 * var(--pt)); border: calc(1.1 * var(--pt)) solid #000; border-radius: calc(2 * var(--pt)); }
+.sheet-tick { box-sizing: border-box; width: calc(3.7 * var(--pt)); height: calc(6.6 * var(--pt)); border: solid #000; border-width: 0 calc(1.5 * var(--pt)) calc(1.5 * var(--pt)) 0; transform: translateY(calc(-1.2 * var(--pt))) rotate(45deg); }
+</style>
+</head>
+<body>
+<main class="page-screen">
+  <header class="page-top">
+    <h1 class="page-title">Packing list</h1>
+    <div class="page-buttons">
+      <button type="button" class="page-print" data-action="print" hidden>Print</button>
+      <div id="page-new-trip"></div>
+    </div>
+  </header>
+  <div id="page-question"></div>
+  <div id="page-message"></div>
+  <div class="page-columns">
+    <div id="page-choices"></div>
+    <div id="page-checklist"></div>
+  </div>
+</main>
+<section id="page-sheet"></section>
+<script>
+// Turns the choices into the packing list.
+// The table follows "How many" in packing-rules.md line by line. Names and ids are from how-the-parts-fit.md.
+(function () {
+  "use strict";
+
+  const WEATHERS = ["hot", "mild", "cold"];
+  const ACTIVITIES = ["hiking", "swimming", "nice-dinner", "exercise", "work"];
+
+  // Each item: id, name, how many. An amount of 0 means it is not on the list.
+  function allGroups({ nights, weather, rain, activities }) {
+    const hot = weather === "hot";
+    const mild = weather === "mild";
+    const cold = weather === "cold";
+    const [hiking, swimming, niceDinner, exercise, work] = ACTIVITIES.map((name) => activities.includes(name));
+
+    const always = 1;
+    const one = (when) => (when ? 1 : 0);
+    const oneOrTwo = (when) => (when ? (nights <= 2 ? 1 : 2) : 0);
+
+    return [
+      ["clothes", "Clothes", [
+        ["underwear", "Underwear", nights + 1],
+        ["socks", "Socks (pairs)", nights + 1],
+        ["t-shirts", "T-shirts", hot ? nights + 1 : mild ? nights : 0],
+        ["long-sleeved-tops", "Long-sleeved tops", cold ? nights : 0],
+        ["shorts", "Shorts", oneOrTwo(hot)],
+        ["long-pants", "Long pants", oneOrTwo(mild || cold)],
+        ["light-jacket", "Light jacket", one(hot || mild)],
+        ["warm-sweater", "Warm sweater", oneOrTwo(cold)],
+        ["winter-coat", "Winter coat", one(cold)],
+        ["warm-hat", "Warm hat", one(cold)],
+        ["gloves", "Gloves (pairs)", one(cold)],
+        ["rain-jacket", "Rain jacket", one(rain)],
+        ["sleepwear", "Sleepwear", always],
+        ["swimsuit", "Swimsuit", one(swimming)],
+        ["hiking-socks", "Hiking socks (pairs)", oneOrTwo(hiking)],
+        ["workout-clothes", "Workout clothes (sets)", oneOrTwo(exercise)],
+        ["dinner-outfit", "Dinner outfit", one(niceDinner)],
+        ["work-outfit", "Work outfit", oneOrTwo(work)],
+        ["laundry-bag", "Laundry bag", always],
+      ]],
+      ["shoes", "Shoes", [
+        ["sandals", "Sandals", one(hot || swimming)],
+        ["hiking-boots", "Hiking boots", one(hiking)],
+        ["running-shoes", "Running shoes", one(exercise)],
+        ["dress-shoes", "Dress shoes", one(niceDinner || work)],
+      ]],
+      ["wash-bag", "Wash bag", [
+        ["toothbrush", "Toothbrush", always],
+        ["toothpaste", "Toothpaste", always],
+        ["deodorant", "Deodorant", always],
+        ["shampoo-and-soap", "Shampoo and soap", always],
+        ["hairbrush-or-comb", "Hairbrush or comb", always],
+        ["medicine-you-take", "Medicine you take", always],
+        ["glasses-or-contacts", "Glasses or contacts", always],
+        ["sunscreen", "Sunscreen", one(hot || hiking || (swimming && mild))],
+        ["lip-balm", "Lip balm", one(cold)],
+      ]],
+      ["tech-and-papers", "Tech and papers", [
+        ["wallet-and-id", "Wallet and ID", always],
+        ["keys", "Keys", always],
+        ["tickets-and-bookings", "Tickets and bookings", always],
+        ["phone-charger", "Phone charger", always],
+        ["headphones", "Headphones", always],
+        ["laptop-and-charger", "Laptop and charger", one(work)],
+        ["notebook-and-pen", "Notebook and pen", one(work)],
+      ]],
+      ["extras", "Extras", [
+        ["umbrella", "Umbrella", one(rain)],
+        ["sunglasses", "Sunglasses", one(hot || hiking)],
+        ["sun-hat", "Sun hat", one(hot || (hiking && mild))],
+        ["water-bottle", "Water bottle", one(hiking || exercise)],
+        ["day-backpack", "Day backpack", one(hiking)],
+        ["bug-spray", "Bug spray", one(hiking && (hot || mild))],
+        ["blister-bandages", "Blister bandages", one(hiking)],
+        ["snacks", "Snacks", one(hiking)],
+        ["swim-towel", "Swim towel", one(swimming)],
+        ["goggles", "Goggles", one(swimming)],
+        ["bag-for-wet-things", "Bag for wet things", one(swimming)],
+      ]],
+    ];
+  }
+
+  function check(choices) {
+    const need = (ok, message) => {
+      if (!ok) throw new TypeError("makeList: " + message);
+    };
+    need(choices !== null && typeof choices === "object", "choices must be an object");
+    need(Object.keys(choices).sort().join() === "activities,nights,rain,weather",
+      "choices must have exactly nights, weather, rain and activities");
+    const { nights, weather, rain, activities } = choices;
+    need(nights === null || [1, 2, 3, 4].includes(nights), "nights must be 1, 2, 3, 4 or null");
+    need(weather === null || WEATHERS.includes(weather), "weather must be hot, mild, cold or null");
+    need(typeof rain === "boolean", "rain must be true or false");
+    need(Array.isArray(activities), "activities must be an array");
+    const inOrder = ACTIVITIES.filter((name) => activities.includes(name));
+    need(activities.length === inOrder.length && inOrder.every((name, i) => name === activities[i]),
+      "activities must be any of " + ACTIVITIES.join(", ") + ", in this order, none twice");
+  }
+
+  function makeList(choices) {
+    check(choices);
+    if (choices.nights === null || choices.weather === null) return { groups: [] };
+    const groups = allGroups(choices).map(([id, name, items]) => ({
+      id,
+      name,
+      items: items.map(([id, name, amount]) => ({ id, name, amount })).filter((item) => item.amount > 0),
+    }));
+    return { groups: groups.filter((group) => group.items.length > 0) };
+  }
+
+  globalThis.ListMaker = { makeList };
+})();
+
+// Saving: keeps the current trip on this device, and decides what happens to ticks.
+// The names, forms and sentences are agreed in how-the-parts-fit.md. The tick rules are in packing-rules.md.
+(function () {
+  "use strict";
+
+  const KEY = "packing-list-trip";
+  const VERSION = 1;
+  const NIGHTS = [1, 2, 3, 4];
+  const WEATHER = ["hot", "mild", "cold"];
+  const ACTIVITIES = ["hiking", "swimming", "nice-dinner", "exercise", "work"];
+  const FULL_ERRORS = ["QuotaExceededError", "NS_ERROR_DOM_QUOTA_REACHED"];
+  const SENTENCES = new Map([
+    ["ok", ""],
+    ["blocked", "This browser can’t keep your choices and ticks. They will be gone when you close the page."],
+    ["full", "This browser has no room left to keep your choices and ticks. Anything you change now will be gone when you close the page."],
+    ["broken", "Your saved trip couldn’t be read, so this is a fresh start. New choices and ticks will be kept."],
+    ["newer", "Your saved trip needs the newest version of this page. Choices and ticks made here won’t be kept. New trip clears the saved one."],
+  ]);
+
+  // Said in few words where the count is, while the full sentence is out of view.
+  const NOT_SAVING = ["blocked", "full", "newer"];
+
+  // --- Checking the forms ---
+
+  function need(isRight, problem) {
+    if (!isRight) throw new TypeError("Saving: " + problem);
+  }
+
+  function isObject(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+
+  function isId(value) {
+    return typeof value === "string" && value !== "";
+  }
+
+  // True if values holds only things from allowed, in that order, none twice.
+  function isInOrder(values, allowed) {
+    const places = values.map((value) => allowed.indexOf(value));
+    return places.every((place, i) => place >= 0 && (i === 0 || place > places[i - 1]));
+  }
+
+  function needTicks(ticks) {
+    need(Array.isArray(ticks) && ticks.every(isId), "ticks must be a list of item ids");
+    need(new Set(ticks).size === ticks.length, "ticks has the same id twice");
+  }
+
+  // Hands back a new trip with only the agreed fields, in the agreed order.
+  function checkedTrip(trip) {
+    need(isObject(trip), "the trip must be an object");
+    need(isObject(trip.choices), "choices must be an object");
+    const { nights, weather, rain, activities } = trip.choices;
+    need(nights === null || NIGHTS.includes(nights), "nights must be null, 1, 2, 3 or 4");
+    need(weather === null || WEATHER.includes(weather), "weather must be null, hot, mild or cold");
+    need(rain === true || rain === false, "rain must be true or false");
+    need(Array.isArray(activities) && isInOrder(activities, ACTIVITIES), "activities must be known ones, in order, none twice");
+    needTicks(trip.ticks);
+    return { choices: { nights, weather, rain, activities: [...activities] }, ticks: [...trip.ticks] };
+  }
+
+  // Hands back a Map of item id to amount, in list order.
+  function amountsOn(list) {
+    need(isObject(list) && Array.isArray(list.groups), "the list must have groups");
+    const amounts = new Map();
+    for (const group of list.groups) {
+      need(isObject(group) && isId(group.id) && isId(group.name), "a group needs an id and a name");
+      need(Array.isArray(group.items) && group.items.length > 0, "a group needs items");
+      for (const item of group.items) {
+        need(isObject(item) && isId(item.id) && isId(item.name), "an item needs an id and a name");
+        need(Number.isInteger(item.amount) && item.amount >= 1, "an amount must be a whole number, 1 or more");
+        need(!amounts.has(item.id), "the list has the same item twice");
+        amounts.set(item.id, item.amount);
+      }
+    }
+    return amounts;
+  }
+
+  // --- The saved trip ---
+
+  let known = null; // the saved text this copy of the page last read or wrote
+  let unsaved = false; // true while this copy holds something it could not save
+
+  function readText() {
+    return globalThis.localStorage.getItem(KEY);
+  }
+
+  // The saved text as an object with a usable version. Throws if it is anything else.
+  function parseSaved(text) {
+    const saved = JSON.parse(text);
+    need(isObject(saved) && Number.isInteger(saved.version) && saved.version >= 1, "the saved trip has no usable version");
+    return saved;
+  }
+
+  function isNewer(text) {
+    try {
+      return parseSaved(text).version > VERSION;
+    } catch {
+      return false;
+    }
+  }
+
+  function startTrip() {
+    return { choices: { nights: null, weather: null, rain: false, activities: [] }, ticks: [] };
+  }
+
+  function openTrip() {
+    let text;
+    try {
+      text = readText();
+    } catch {
+      return { trip: startTrip(), report: "blocked" };
+    }
+    known = text;
+    unsaved = false;
+    if (text === null) return { trip: startTrip(), report: "ok" };
+    if (isNewer(text)) return { trip: startTrip(), report: "newer" };
+    try {
+      return { trip: checkedTrip(parseSaved(text)), report: "ok" };
+    } catch {
+      return { trip: startTrip(), report: "broken" };
+    }
+  }
+
+  function saveTrip(trip) {
+    const { choices, ticks } = checkedTrip(trip);
+    const text = JSON.stringify({ version: VERSION, choices, ticks });
+    const report = write(text);
+    unsaved = report !== "ok";
+    if (!unsaved) known = text;
+    return report;
+  }
+
+  function write(text) {
+    try {
+      if (isNewer(readText())) return "newer";
+    } catch {
+      return "blocked";
+    }
+    try {
+      globalThis.localStorage.setItem(KEY, text);
+      return "ok";
+    } catch (error) {
+      return FULL_ERRORS.includes(error?.name) ? "full" : "blocked";
+    }
+  }
+
+  function clearTrip() {
+    try {
+      globalThis.localStorage.removeItem(KEY);
+      known = null;
+      unsaved = false;
+      return "ok";
+    } catch {
+      unsaved = true;
+      return "blocked";
+    }
+  }
+
+  // The trip that another open copy of the page has saved since this copy last read or saved, or null if there is none.
+  // Also null while this copy holds something unsaved, and for a text it can't use: neither may cost it its own trip.
+  function savedElsewhere() {
+    let text;
+    try {
+      text = readText();
+    } catch {
+      return null;
+    }
+    if (text === known || unsaved) return null;
+    try {
+      const trip = text === null ? startTrip() : isNewer(text) ? null : checkedTrip(parseSaved(text));
+      if (trip) known = text;
+      return trip;
+    } catch {
+      return null;
+    }
+  }
+
+  // What a press changed, from shown to next, made on choices: those that another copy may have saved since.
+  function changeOnTop(choices, shown, next) {
+    const pick = (name) => (next[name] === shown[name] ? choices : next)[name];
+    const has = (id) => (next.activities.includes(id) === shown.activities.includes(id) ? choices : next).activities.includes(id);
+    return { nights: pick("nights"), weather: pick("weather"), rain: pick("rain"), activities: ACTIVITIES.filter(has) };
+  }
+
+  // Calls look whenever another copy may have saved: at once when it does, and when this copy comes back into view.
+  function watch(look) {
+    need(typeof look === "function", "watch needs a function");
+    addEventListener("storage", (event) => { if (event.key === KEY || event.key === null) look(); });
+    addEventListener("pageshow", () => look());
+    addEventListener("focus", () => look());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
+  }
+
+  function hasSaved() {
+    try {
+      return readText() !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  function messageFor(report) {
+    need(SENTENCES.has(report), "unknown report " + String(report));
+    return SENTENCES.get(report);
+  }
+
+  function warningFor(report) {
+    need(SENTENCES.has(report), "unknown report " + String(report));
+    return NOT_SAVING.includes(report) ? "Not being saved" : "";
+  }
+
+  // --- Ticks ---
+
+  function tickItem(ticks, itemId, ticked, list) {
+    const ids = [...amountsOn(list).keys()];
+    needTicks(ticks);
+    need(isInOrder(ticks, ids), "ticks must be on the list, in list order");
+    need(isId(itemId), "the item id must be text");
+    need(ticked === true || ticked === false, "ticked must be true or false");
+    return ids.filter((id) => (id === itemId ? ticked : ticks.includes(id)));
+  }
+
+  // The only place the tick rules are applied: a tick stays if its item is
+  // still on the list and there is no more of it to pack than before.
+  function ticksAfterChange(ticks, oldList, newList) {
+    needTicks(ticks);
+    const before = amountsOn(oldList);
+    const after = amountsOn(newList);
+    return [...after.keys()].filter((id) => ticks.includes(id) && before.has(id) && after.get(id) <= before.get(id));
+  }
+
+  // Adds the ticks that a change cleared to a count by reason: the amount was raised, or the item left the list.
+  function addCleared(cleared, oldTicks, newTicks, newList) {
+    needCleared(cleared);
+    needTicks(oldTicks);
+    needTicks(newTicks);
+    const onList = amountsOn(newList), gone = oldTicks.filter((id) => !newTicks.includes(id));
+    const raised = gone.filter((id) => onList.has(id)).length;
+    return { raised: cleared.raised + raised, left: cleared.left + gone.length - raised };
+  }
+
+  function needCleared(cleared) {
+    need(isObject(cleared) && [cleared.raised, cleared.left].every((count) => Number.isInteger(count) && count >= 0), "cleared must be { raised, left }, whole numbers");
+  }
+
+  // Says how many ticks were cleared, and why. "" if none. What it says stays true if a later change lowers the amount
+  // again or brings the item back.
+  function clearedNotice(cleared) {
+    needCleared(cleared);
+    const { raised, left } = cleared, all = raised + left;
+    const many = (count, word) => word + (count === 1 ? "" : "s");
+    if (all === 0) return "";
+    const why = left === 0 ? `the ${many(raised, "amount")} went up` : raised === 0 ? `the ${many(left, "item")} left the list`
+      : `${raised} ${many(raised, "amount")} went up, ${left} ${many(left, "item")} left the list`;
+    return `${all} ${many(all, "tick")} cleared: ${why}.`;
+  }
+
+  globalThis.Saving = { startTrip, openTrip, saveTrip, clearTrip, hasSaved, savedElsewhere, changeOnTop, watch, messageFor, warningFor, tickItem, ticksAfterChange, addCleared, clearedNotice };
+})();
+
+// ChoicesForm: nights, weather, rain and activities, and the New trip button with its question.
+// The calls, names and words are agreed in how-the-parts-fit.md.
+(function () {
+  "use strict";
+
+  const NIGHTS = [[1, "1"], [2, "2"], [3, "3"], [4, "4"]];
+  const WEATHER = [["hot", "Hot"], ["mild", "Mild"], ["cold", "Cold"]];
+  const ACTIVITIES = [["hiking", "Hiking"], ["swimming", "Swimming"], ["nice-dinner", "Nice dinner"], ["exercise", "Exercise"], ["work", "Work"]];
+
+  function need(isRight, problem) {
+    if (!isRight) throw new TypeError("ChoicesForm: " + problem);
+  }
+
+  function needChoices(choices) {
+    need(typeof choices === "object" && choices !== null, "choices must be an object");
+    const { nights, weather, rain, activities } = choices;
+    need(nights === null || NIGHTS.some(([value]) => value === nights), "nights must be null, 1, 2, 3 or 4");
+    need(weather === null || WEATHER.some(([value]) => value === weather), "weather must be null, hot, mild or cold");
+    need(rain === true || rain === false, "rain must be true or false");
+    need(Array.isArray(activities), "activities must be a list");
+    const places = activities.map((activity) => ACTIVITIES.findIndex(([value]) => value === activity));
+    need(places.every((place, i) => place >= 0 && (i === 0 || place > places[i - 1])), "activities must be known ones, in order, none twice");
+  }
+
+  function make(tag, className, ...inside) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.append(...inside);
+    return element;
+  }
+
+  function makeButton(className, action, words, onPress) {
+    const button = make("button", className, words);
+    button.type = "button";
+    button.dataset.action = action;
+    button.addEventListener("click", onPress);
+    return button;
+  }
+
+  // A real radio button or checkbox, unseen but filling its label, with its words drawn as a button.
+  function makeInput(type, name, value, words) {
+    const input = make("input", "form-input");
+    input.type = type;
+    input.name = name;
+    if (value !== null) input.value = value;
+    make("label", "form-option", input, make("span", "form-option-text", words));
+    return input;
+  }
+
+  function labelsOf(inputs) {
+    return inputs.map((input) => input.parentNode);
+  }
+
+  function makeSet(heading, ...inside) {
+    return make("fieldset", "form-set", make("legend", "form-legend", heading), ...inside);
+  }
+
+  function create(containers, callbacks) {
+    for (const name of ["form", "newTrip", "question"]) {
+      need(containers?.[name]?.nodeType === 1, "the container " + name + " must be an element");
+    }
+    for (const name of ["onChange", "onNewTrip"]) {
+      need(typeof callbacks?.[name] === "function", name + " must be a function");
+    }
+
+    // --- The form ---
+
+    const nights = NIGHTS.map(([value, words]) => makeInput("radio", "form-nights", value, words));
+    const weather = WEATHER.map(([value, words]) => makeInput("radio", "form-weather", value, words));
+    const rain = makeInput("checkbox", "form-rain", null, "Rain");
+    const activities = ACTIVITIES.map(([value, words]) => makeInput("checkbox", "form-activity", value, words));
+
+    const root = make("div", "form-root",
+      makeSet("Nights", make("div", "form-segments", ...labelsOf(nights))),
+      makeSet("Weather", make("div", "form-row", make("div", "form-segments", ...labelsOf(weather)), ...labelsOf([rain]))),
+      makeSet("Plans, if any", make("div", "form-row", ...labelsOf(activities))));
+
+    // The inputs themselves hold what is picked, so there is no second copy to keep right.
+    function readChoices() {
+      const picked = (options, inputs) => options.filter((option, i) => inputs[i].checked).map(([value]) => value);
+      return {
+        nights: picked(NIGHTS, nights)[0] ?? null,
+        weather: picked(WEATHER, weather)[0] ?? null,
+        rain: rain.checked,
+        activities: picked(ACTIVITIES, activities),
+      };
+    }
+
+    root.addEventListener("change", () => callbacks.onChange(readChoices()));
+
+    // --- New trip and its question ---
+
+    const newTrip = makeButton("form-new-trip", "new-trip", "New trip", openQuestion);
+    const keep = makeButton("form-button", "cancel-new-trip", "Keep this trip", keepTrip);
+    const startNew = makeButton("form-button form-button-dark", "confirm-new-trip", "Start new", () => {
+      closeQuestion();
+      callbacks.onNewTrip();
+      nights[0].focus();
+    });
+    const words = make("p", "form-question-text", "Start a new trip? This clears your choices and ticks.");
+    words.id = "form-question-text";
+    const question = make("div", "form-question", words, make("div", "form-question-buttons", keep, startNew));
+    question.setAttribute("role", "alertdialog");
+    question.setAttribute("aria-labelledby", words.id);
+    question.hidden = true;
+
+    function openQuestion() {
+      question.hidden = false;
+      document.addEventListener("keydown", keepOnEscape);
+      keep.focus();
+    }
+
+    function closeQuestion() {
+      question.hidden = true;
+      document.removeEventListener("keydown", keepOnEscape);
+    }
+
+    function keepTrip() {
+      closeQuestion();
+      newTrip.focus();
+    }
+
+    function keepOnEscape(event) {
+      if (event.key !== "Escape") return;
+      if (question.getBoundingClientRect().bottom > 0) keepTrip();
+      else closeQuestion(); // whoever is further down the page stays there
+    }
+
+    // --- Showing ---
+
+    function update({ choices, saved } = {}) {
+      needChoices(choices);
+      need(saved === true || saved === false, "saved must be true or false");
+      NIGHTS.forEach(([value], i) => { nights[i].checked = value === choices.nights; });
+      WEATHER.forEach(([value], i) => { weather[i].checked = value === choices.weather; });
+      rain.checked = choices.rain;
+      ACTIVITIES.forEach(([value], i) => { activities[i].checked = choices.activities.includes(value); });
+      const isStart = choices.nights === null && choices.weather === null && !choices.rain && choices.activities.length === 0;
+      newTrip.hidden = isStart && !saved;
+      if (newTrip.hidden && !question.hidden) { // nothing is left to clear
+        const hadFocus = question.contains(document.activeElement);
+        closeQuestion();
+        if (hadFocus) nights[0].focus();
+      }
+    }
+
+    update({ choices: { nights: null, weather: null, rain: false, activities: [] }, saved: false });
+    containers.form.replaceChildren(root);
+    containers.newTrip.replaceChildren(newTrip);
+    containers.question.replaceChildren(question);
+    return { update };
+  }
+
+  globalThis.ChoicesForm = { create };
+})();
+
+// Shows the list with its tick boxes, the number left with its bar, the message about saving, and what a press cleared.
+(function () {
+  "use strict";
+
+  const TICK = '<svg class="check-tick" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+  const WARNING = '<svg class="check-icon" aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2.2l7.3 13H1.7z" stroke-linejoin="round"/><path d="M9 7v4M9 13.2v.1"/></svg>';
+
+  function need(ok, message) {
+    if (!ok) throw new TypeError("Checklist: " + message);
+  }
+  const isObject = (value) => value !== null && typeof value === "object";
+  const isText = (value) => typeof value === "string" && value !== "";
+  const isElement = (value) => isObject(value) && value.nodeType === 1;
+  const idsOf = (list) => list.groups.flatMap((group) => group.items.map((item) => item.id));
+
+  function check(input) {
+    need(isObject(input), "update needs { list, ticks, message }");
+    const { list, ticks, message, choices = {}, warning = "", notice = "", canUndo = false } = input;
+    need(isObject(list) && Array.isArray(list.groups), "list must be { groups: [...] }");
+    for (const group of list.groups) {
+      need(isObject(group) && isText(group.id) && isText(group.name) && Array.isArray(group.items) && group.items.length > 0,
+        "each group needs an id, a name and at least one item");
+      for (const item of group.items) {
+        need(isObject(item) && isText(item.id) && isText(item.name) && Number.isInteger(item.amount) && item.amount >= 1,
+          "each item needs an id, a name and an amount that is a whole number, 1 or more");
+      }
+    }
+    need(Array.isArray(ticks), "ticks must be an array");
+    const inOrder = idsOf(list).filter((id) => ticks.includes(id));
+    need(ticks.length === inOrder.length && inOrder.every((id, i) => id === ticks[i]),
+      "ticks must be ids on the list, in list order, none twice");
+    for (const [name, words] of Object.entries({ message, warning, notice })) need(typeof words === "string", name + ' must be words, or "" for none');
+    need(isObject(choices), "choices must be the trip's choices");
+    need(typeof canUndo === "boolean", "canUndo must be true or false");
+  }
+
+  // One element with its class (always check-...) and what goes in it: text or other elements.
+  function make(tag, name, ...content) {
+    const element = document.createElement(tag);
+    element.className = "check-" + name;
+    element.append(...content);
+    return element;
+  }
+
+  function drawing(svg) {
+    const holder = document.createElement("div");
+    holder.innerHTML = svg;
+    return holder.firstElementChild;
+  }
+
+  // An element screen readers announce when its words change. role is its handle for tests.
+  function makeStatus(name, role) {
+    const element = make("p", name);
+    element.setAttribute("role", "status");
+    element.dataset.role = role;
+    return element;
+  }
+
+  // Changes the words only if they differ, so that nothing is announced twice.
+  function setText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  // Makes the wanted elements the only ones in parent. Those that stay are never moved, so focus stays too.
+  function setChildren(parent, wanted) {
+    for (const child of [...parent.children]) if (!wanted.includes(child)) child.remove();
+    wanted.forEach((child, i) => {
+      if (parent.children[i] !== child) parent.insertBefore(child, parent.children[i] ?? null);
+    });
+  }
+
+  function create(containers, handlers) {
+    need(isObject(containers) && isElement(containers.list) && isElement(containers.message), "list and message must be elements of the page");
+    need(isObject(handlers) && typeof handlers.onTick === "function", "onTick must be a function");
+    const { onTick, onUndo = () => {} } = handlers;
+    need(typeof onUndo === "function", "onUndo must be a function");
+
+    const number = make("b", "number"), words = make("span", "words");
+    const count = makeStatus("count", "left");
+    const barDone = make("div", "bar-done"), bar = make("div", "bar", barDone);
+    bar.setAttribute("aria-hidden", "true");
+    // The message in few words, for when it has scrolled out of view. Screen readers have already heard the message.
+    const warningTag = make("span", "warning");
+    warningTag.setAttribute("aria-hidden", "true");
+    const strip = make("div", "strip", count);
+    const left = make("div", "left", strip);
+    const groupsBox = make("div", "groups");
+    const emptyTitle = make("p", "empty-title");
+    const emptyBox = make("div", "empty", emptyTitle, make("p", "empty-text", "Your list appears here."));
+    // What the last press cleared, at the foot of the screen. Before the list, so that Undo is the next stop after the form.
+    const noticeWords = makeStatus("notice-words", "notice"), undo = make("button", "undo", "Undo");
+    undo.type = "button";
+    undo.dataset.action = "undo";
+    undo.addEventListener("click", () => {
+      onUndo();
+      count.focus(); // the button is gone now
+    });
+    count.tabIndex = -1;
+    const noticeBox = make("div", "notice", noticeWords);
+    const root = make("div", "root", noticeBox, left);
+
+    const icon = drawing(WARNING), sentence = makeStatus("sentence", "message");
+    const note = make("div", "note", sentence);
+
+    const groups = new Map(), rows = new Map(); // by id, kept so that an update changes them instead of drawing them again
+
+    function groupFor({ id, name, items }) {
+      if (!groups.has(id)) {
+        const title = make("h2", "group-name"), list = make("ul", "items");
+        groups.set(id, { title, list, element: make("section", "group", title, list) });
+      }
+      const group = groups.get(id);
+      setText(group.title, name);
+      setChildren(group.list, items.map(rowFor));
+      return group.element;
+    }
+
+    function rowFor({ id, name, amount }) {
+      if (!rows.has(id)) {
+        const box = make("input", "input"), nameText = make("span", "name"), amountText = make("span", "amount");
+        box.type = "checkbox";
+        box.dataset.item = id;
+        box.addEventListener("change", () => {
+          const top = box.getBoundingClientRect().top;
+          onTick(id, box.checked);
+          // A message that the tick brought up pushes the rows down. They must stay under the finger.
+          if (box.isConnected) scrollBy(0, box.getBoundingClientRect().top - top);
+        });
+        const label = make("label", "row", box, drawing(TICK), nameText, " ", amountText);
+        rows.set(id, { box, nameText, amountText, element: make("li", "item", label) });
+      }
+      const row = rows.get(id);
+      setText(row.nameText, name);
+      setText(row.amountText, amount > 1 ? "× " + amount : "");
+      return row.element;
+    }
+
+    function show({ list, ticks, message, choices = {}, warning = "", notice = "", canUndo = false }) {
+      const ids = idsOf(list), total = ids.length;
+      setChildren(groupsBox, list.groups.map(groupFor));
+      for (const id of ids) rows.get(id).box.checked = ticks.includes(id);
+
+      if (total === 0) count.replaceChildren();
+      else if (!count.firstChild) count.append(number, " ", words);
+      setText(number, String(total - ticks.length));
+      setText(words, `of ${total} left to pack`);
+      barDone.style.width = (ticks.length / (total || 1)) * 100 + "%";
+      setText(warningTag, warning);
+      setChildren(strip, total && warning ? [count, warningTag] : [count]);
+      setChildren(left, total ? [strip, bar] : [strip]);
+      left.classList.toggle("check-quiet", total === 0);
+      setText(emptyTitle, choices.nights ? "Pick the weather" : choices.weather ? "Pick your nights" : "Pick nights and weather");
+      setText(noticeWords, notice);
+      setChildren(noticeBox, canUndo ? [noticeWords, undo] : [noticeWords]);
+      noticeBox.classList.toggle("check-noticed", notice !== "");
+      setChildren(root, [noticeBox, left, total ? groupsBox : emptyBox]);
+
+      setText(sentence, message);
+      setChildren(note, message ? [icon, sentence] : [sentence]);
+      note.classList.toggle("check-quiet", message === "");
+    }
+
+    show({ list: { groups: [] }, ticks: [], message: "" });
+    containers.list.replaceChildren(root);
+    containers.message.replaceChildren(make("div", "message", note));
+    // The same warning is never on the screen twice.
+    new IntersectionObserver((seen) => warningTag.classList.toggle("check-unseen", seen.at(-1).isIntersecting)).observe(note);
+    return {
+      update(input) {
+        check(input);
+        show(input);
+      },
+    };
+  }
+
+  globalThis.Checklist = { create };
+})();
+
+// Draws the sheet that is printed: the trip's choices on top, then every item with its box, amount and tick.
+(function () {
+  "use strict";
+
+  const WEATHERS = ["hot", "mild", "cold"]; // the labels in small letters are the same words
+  const ACTIVITIES = { hiking: "hiking", swimming: "swimming", "nice-dinner": "nice dinner", exercise: "exercise", work: "work" };
+
+  function need(ok, message) {
+    if (!ok) throw new TypeError("PrintedSheet: " + message);
+  }
+  const isObject = (value) => value !== null && typeof value === "object";
+  const isText = (value) => typeof value === "string" && value !== "";
+  // True if picked holds only things from all, in the same order, none twice.
+  const inOrder = (picked, all) => {
+    const expected = all.filter((value) => picked.includes(value));
+    return picked.length === expected.length && expected.every((value, i) => value === picked[i]);
+  };
+
+  function check(input) {
+    need(isObject(input), "update needs { choices, list, ticks }");
+    const { choices, list, ticks } = input;
+
+    need(isObject(choices) && Object.keys(choices).sort().join() === "activities,nights,rain,weather",
+      "choices must have exactly nights, weather, rain and activities");
+    const { nights, weather, rain, activities } = choices;
+    need(nights === null || [1, 2, 3, 4].includes(nights), "nights must be 1, 2, 3, 4 or null");
+    need(weather === null || WEATHERS.includes(weather), "weather must be hot, mild, cold or null");
+    need(typeof rain === "boolean", "rain must be true or false");
+    need(Array.isArray(activities) && inOrder(activities, Object.keys(ACTIVITIES)),
+      "activities must be any of " + Object.keys(ACTIVITIES).join(", ") + ", in this order, none twice");
+
+    need(isObject(list) && Array.isArray(list.groups), "list must be { groups: [...] }");
+    for (const group of list.groups) {
+      need(isObject(group) && isText(group.id) && isText(group.name) && Array.isArray(group.items) && group.items.length > 0,
+        "each group needs an id, a name and at least one item");
+      for (const item of group.items) {
+        need(isObject(item) && isText(item.id) && isText(item.name) && Number.isInteger(item.amount) && item.amount >= 1,
+          "each item needs an id, a name and an amount that is a whole number, 1 or more");
+      }
+    }
+    need(list.groups.length === 0 || (nights !== null && weather !== null), "a list needs nights and weather to be picked");
+    need(Array.isArray(ticks) && inOrder(ticks, list.groups.flatMap((group) => group.items.map((item) => item.id))),
+      "ticks must be ids on the list, in list order, none twice");
+  }
+
+  // "2 nights, mild, rain. Swimming, work"
+  function choicesLine({ nights, weather, rain, activities }) {
+    const trip = [nights === 1 ? "1 night" : nights + " nights", weather];
+    if (rain) trip.push("rain");
+    const plans = activities.map((id) => ACTIVITIES[id]).join(", ");
+    return trip.join(", ") + (plans && ". " + plans[0].toUpperCase() + plans.slice(1));
+  }
+
+  // One element with its class (always sheet-...) and what goes in it: text or other elements.
+  function make(tag, name, ...content) {
+    const element = document.createElement(tag);
+    element.className = "sheet-" + name;
+    element.append(...content);
+    return element;
+  }
+
+  function drawItem({ id, name, amount }, ticked) {
+    const row = make("li", "item", make("span", "box", ...(ticked ? [make("span", "tick")] : [])), make("span", "name", name));
+    if (amount > 1) row.append(make("span", "amount", "× " + amount));
+    row.dataset.item = id;
+    row.dataset.ticked = String(ticked);
+    return row;
+  }
+
+  // How many groups go in the left column, so that the longer column is as short as it can be. The groups keep their order.
+  // A group's name and the space around it take as much room as about one and a half items.
+  function leftColumn(groups) {
+    const height = (some) => some.reduce((sum, group) => sum + 1.5 + group.items.length, 0);
+    const longer = (n) => Math.max(height(groups.slice(0, n)), height(groups.slice(n)));
+    let best = groups.length;
+    for (let n = groups.length - 1; n >= 1; n--) if (longer(n) <= longer(best)) best = n;
+    return best;
+  }
+
+  function draw({ choices, list, ticks }) {
+    if (list.groups.length === 0) return [make("p", "empty", choices.nights ? "Pick the weather first." : choices.weather ? "Pick your nights first." : "Pick your nights and weather first.")];
+    const line = make("p", "choices", choicesLine(choices));
+    line.dataset.role = "choices";
+    const groups = list.groups.map(({ name, items }) => make("section", "group",
+      make("h2", "group-name", name),
+      make("ul", "items", ...items.map((item) => drawItem(item, ticks.includes(item.id))))));
+    const left = leftColumn(list.groups);
+    return [make("header", "header", make("h1", "title", "Packing list"), line),
+      make("div", "columns", make("div", "column", ...groups.slice(0, left)), make("div", "column", ...groups.slice(left)))];
+  }
+
+  function create(container) {
+    need(isObject(container) && container.nodeType === 1, "the container must be an element of the page");
+    const root = make("div", "root");
+    container.replaceChildren(root);
+    return {
+      update(input) {
+        check(input);
+        root.replaceChildren(make("div", "page", ...draw(input)));
+      },
+    };
+  }
+
+  globalThis.PrintedSheet = { create };
+})();
+
+// Asks the browser to run offline.js, which keeps a copy of the page for when there is no signal.
+(function () {
+  "use strict";
+
+  // Gives true once offline.js is registered, which is before the copy is saved. Otherwise false, never an error.
+  async function start() {
+    try {
+      const helpers = navigator.serviceWorker;
+      const allowed = location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+      if (!helpers || !allowed) return false;
+      await helpers.register("offline.js", { updateViaCache: "none" });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  globalThis.KeepOffline = { start };
+})();
+
+// Joins the parts: keeps the trip, and tells each part what to show. Who calls whom is agreed in how-the-parts-fit.md.
+(function () {
+  "use strict";
+
+  function start() {
+    const place = (id) => document.getElementById(id);
+    const printButton = document.querySelector(".page-print");
+
+    const form = ChoicesForm.create(
+      { form: place("page-choices"), newTrip: place("page-new-trip"), question: place("page-question") },
+      { onChange, onNewTrip },
+    );
+    const checklist = Checklist.create({ list: place("page-checklist"), message: place("page-message") }, { onTick, onUndo });
+    const sheet = PrintedSheet.create(place("page-sheet"));
+    printButton.addEventListener("click", () => window.print());
+
+    let choices, list, ticks, report;
+    let notice, undo, cleared; // the line over the foot of the screen, the trip its Undo puts back, and the ticks lost since
+    setNotice("");
+
+    const opened = Saving.openTrip();
+    setTrip(opened.trip);
+    report = opened.report;
+    show();
+    Saving.watch(takeOver);
+    addEventListener("click", stopStrayPress, true);
+    KeepOffline.start();
+
+    function setTrip(trip) {
+      choices = trip.choices;
+      list = ListMaker.makeList(choices);
+      ticks = Saving.ticksAfterChange(trip.ticks, list, list); // drops only ids that are not on the list
+    }
+
+    function setNotice(words, before = null, lost = { raised: 0, left: 0 }) {
+      notice = words;
+      undo = before;
+      cleared = lost;
+    }
+
+    // Shows what another open copy of the page has saved, and gives true if there was anything. It never saves, so two
+    // copies can't keep answering each other. Every press starts with this too, so that it adds to the other's trip.
+    function takeOver() {
+      const trip = Saving.savedElsewhere();
+      if (!trip) return false;
+      const before = { choices, ticks };
+      setTrip(trip);
+      report = "ok";
+      if (Saving.hasSaved()) setNotice("");
+      else setNotice("Another open copy of this page started a new trip.", before);
+      show();
+      return true;
+    }
+
+    // The line and its Undo stay through later changes, so that changing back at once doesn't hide what was cleared.
+    // Undo goes back to just before the first change that cleared a tick. Ticking or unticking ends it.
+    function onChange(next) {
+      const shown = choices;
+      takeOver();
+      const before = { choices, ticks }, oldList = list;
+      choices = Saving.changeOnTop(choices, shown, next);
+      list = ListMaker.makeList(choices);
+      ticks = Saving.ticksAfterChange(ticks, oldList, list);
+      const lost = Saving.addCleared(cleared, before.ticks, ticks, list), words = Saving.clearedNotice(lost);
+      if (words) setNotice(words, undo ?? before, lost);
+      save();
+    }
+
+    function onTick(itemId, ticked) {
+      if (!takeOver()) setNotice("");
+      const next = Saving.tickItem(ticks, itemId, ticked, list);
+      if (next.length === ticks.length) return; // the other copy ticked it too, or it has left the list
+      ticks = next;
+      save();
+    }
+
+    function onUndo() {
+      takeOver(); // if the other copy has changed the trip, there is nothing left to undo
+      if (!undo) return;
+      setTrip(undo);
+      setNotice("");
+      save();
+    }
+
+    function onNewTrip() {
+      report = Saving.clearTrip();
+      setTrip(Saving.startTrip());
+      setNotice("");
+      show();
+    }
+
+    // The second press of a fast double press lands on whatever is under the question or Undo, which the first press
+    // took away. It wasn't meant for that, so nothing may react to it.
+    let last = null;
+    function stopStrayPress(event) {
+      if (event.detail === 0) return; // not from a finger or a mouse
+      const { clientX: x, clientY: y, timeStamp: time } = event, pressed = event.target.closest("label, button") ?? event.target;
+      const again = last && time - last.time < 500 && Math.hypot(x - last.x, y - last.y) < 30;
+      if (again && last.pressed.getClientRects().length === 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        last.time = time;
+      } else last = { pressed, x, y, time };
+    }
+
+    function save() {
+      report = Saving.saveTrip({ choices, ticks });
+      show();
+    }
+
+    function show() {
+      const message = Saving.messageFor(report), warning = Saving.warningFor(report);
+      form.update({ choices, saved: Saving.hasSaved() });
+      checklist.update({ choices, list, ticks, message, warning, notice, canUndo: undo !== null });
+      sheet.update({ choices, list, ticks });
+      printButton.hidden = list.groups.length === 0;
+    }
+  }
+
+  if (typeof document !== "undefined") start();
+})();
+</script>
+</body>
+</html>
